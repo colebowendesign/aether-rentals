@@ -1,0 +1,2205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AETHER — Drive the Sublime</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Italiana&family=Tenor+Sans&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+<style>
+/* AETHER — Drive the Sublime
+   Pearl / lavender / coral atmospheric system */
+
+:root {
+  --pearl: #F5F3F0;
+  --pearl-deep: #ECE7E1;
+  --lavender: #C9C4D4;
+  --lavender-deep: #B6AFC4;
+  --misty: #A8B0BE;
+  --warm-fog: #E8DCD6;
+  --coral: #F4B5B0;
+  --coral-deep: #D9645C;
+  --coral-glow: rgba(217, 100, 92, 0.35);
+  --ink: #3a3340;
+  --ink-soft: #6b6470;
+
+  --display: 'Cormorant Garamond', 'Times New Roman', serif;
+  --display-alt: 'Italiana', 'Cormorant Garamond', serif;
+  --display-modern: 'Tenor Sans', 'Cormorant Garamond', serif;
+  --body: 'Inter', system-ui, -apple-system, sans-serif;
+
+  --pillar-opacity: 0.55;
+  --mist-density: 40;
+  --ripple-amp: 1;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  background: var(--pearl);
+  color: var(--ink);
+  font-family: var(--body);
+  font-size: 15px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+  cursor: none;
+}
+
+::-webkit-scrollbar { width: 0; }
+
+a { color: inherit; text-decoration: none; }
+
+.display {
+  font-family: var(--display);
+  font-weight: 300;
+  letter-spacing: -0.02em;
+  line-height: 0.95;
+  color: var(--ink);
+}
+.display em {
+  font-style: italic;
+  font-weight: 300;
+}
+.eyebrow {
+  font-family: var(--body);
+  font-size: 10.5px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.32em;
+  color: var(--coral-deep);
+}
+.lede {
+  font-family: var(--body);
+  font-size: 14px;
+  line-height: 1.85;
+  letter-spacing: 0.01em;
+  color: var(--ink-soft);
+}
+
+.cursor-dot {
+  position: fixed;
+  top: 0; left: 0;
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  background: var(--coral-deep);
+  box-shadow:
+    0 0 14px 2px var(--coral-glow),
+    0 0 28px 6px rgba(244, 181, 176, 0.35);
+  pointer-events: none;
+  z-index: 9999;
+  transform: translate(-50%, -50%);
+  transition: width 0.25s ease, height 0.25s ease, opacity 0.3s;
+  mix-blend-mode: normal;
+}
+.cursor-dot.hover {
+  width: 28px; height: 28px;
+  background: rgba(217, 100, 92, 0.25);
+}
+.cursor-trail {
+  position: fixed;
+  top: 0; left: 0;
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(244, 181, 176, 0.35) 0%, transparent 70%);
+  pointer-events: none;
+  z-index: 9998;
+  transform: translate(-50%, -50%);
+}
+
+.nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 100;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 32px 56px;
+  pointer-events: none;
+}
+.nav > * { pointer-events: auto; }
+.nav-mark {
+  font-family: var(--display);
+  font-weight: 300;
+  font-size: 22px;
+  letter-spacing: 0.55em;
+  color: var(--pearl);
+  text-shadow: 0 0 24px rgba(58, 51, 64, 0.7), 0 1px 2px rgba(58, 51, 64, 0.5);
+}
+.nav-mark .ae-accent { color: var(--coral); font-style: italic; letter-spacing: 0.4em; }
+.nav-links {
+  display: flex;
+  gap: 44px;
+  font-size: 10.5px;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--pearl);
+  text-shadow: 0 0 14px rgba(58, 51, 64, 0.7), 0 1px 2px rgba(58, 51, 64, 0.5);
+}
+.nav-links a.active { color: var(--coral); }
+.nav-links .dot { width: 4px; height: 4px; border-radius: 50%; background: var(--coral-deep); align-self: center; box-shadow: 0 0 8px var(--coral-glow); }
+.nav-links a {
+  position: relative;
+  transition: opacity 0.4s ease;
+}
+.nav-links a:hover { opacity: 0.65; }
+
+.hero {
+  position: relative;
+  height: 100vh;
+  min-height: 760px;
+  width: 100%;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.hero::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: 38vh;
+  background: linear-gradient(180deg,
+    rgba(233, 220, 216, 0) 0%,
+    rgba(233, 220, 216, 0.25) 35%,
+    rgba(216, 205, 210, 0.7) 75%,
+    var(--wash-top, #e9dcd8) 100%);
+  pointer-events: none;
+  z-index: 4;
+}
+.hero-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 1;
+}
+.hero-fallback {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 0;
+}
+.hero-fallback {
+  background:
+    radial-gradient(ellipse 80% 60% at 50% 65%, rgba(244, 181, 176, 0.45) 0%, transparent 60%),
+    radial-gradient(ellipse 90% 70% at 50% 110%, rgba(217, 100, 92, 0.35) 0%, transparent 50%),
+    radial-gradient(ellipse 100% 80% at 50% 0%, rgba(201, 196, 212, 0.55) 0%, transparent 60%),
+    linear-gradient(180deg, #d8d3df 0%, #e8dcd6 50%, #c9c4d4 100%);
+}
+.hero-veil {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background:
+    radial-gradient(ellipse 60% 40% at 50% 80%, rgba(244, 181, 176, 0.25) 0%, transparent 70%),
+    linear-gradient(180deg, rgba(232, 220, 214, 0.15) 0%, transparent 25%, transparent 70%, rgba(201, 196, 212, 0.3) 100%);
+  pointer-events: none;
+}
+
+.hero-content {
+  position: relative;
+  z-index: 5;
+  text-align: center;
+  width: 100%;
+  padding: 0 40px;
+}
+.hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  color: #ffffff;
+  background: rgba(40, 30, 50, 0.32);
+  -webkit-backdrop-filter: blur(10px) saturate(140%);
+  backdrop-filter: blur(10px) saturate(140%);
+  border: 0.5px solid rgba(255, 255, 255, 0.25);
+  padding: 9px 20px;
+  border-radius: 999px;
+  margin-bottom: 32px;
+  letter-spacing: 0.45em;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 4px 24px rgba(40, 30, 50, 0.25);
+}
+.hero-eyebrow .dot {
+  width: 5px; height: 5px;
+  border-radius: 50%;
+  background: var(--coral);
+  box-shadow: 0 0 10px var(--coral-glow);
+  flex: 0 0 auto;
+}
+.hero-title {
+  font-size: clamp(80px, 13vw, 220px);
+  color: #ffffff;
+  text-shadow:
+    0 2px 4px rgba(40, 30, 50, 0.55),
+    0 0 32px rgba(40, 30, 50, 0.55),
+    0 0 90px rgba(40, 30, 50, 0.45);
+  letter-spacing: -0.025em;
+}
+.hero-title em {
+  font-style: italic;
+  color: var(--coral);
+  text-shadow:
+    0 2px 4px rgba(60, 20, 25, 0.5),
+    0 0 36px rgba(244, 181, 176, 0.7),
+    0 0 90px rgba(217, 100, 92, 0.5);
+}
+.hero-title .plain {
+  font-style: normal;
+  color: #ffffff;
+  text-shadow:
+    0 2px 4px rgba(40, 30, 50, 0.55),
+    0 0 32px rgba(40, 30, 50, 0.5);
+}
+.hero-sub {
+  margin-top: 36px;
+  color: rgba(255, 255, 255, 0.92);
+  letter-spacing: 0.42em;
+  text-transform: uppercase;
+  font-size: 11px;
+  text-shadow: 0 0 14px rgba(58, 51, 64, 0.6), 0 1px 2px rgba(58, 51, 64, 0.5);
+}
+.hero-sub .num { color: var(--coral); font-weight: 500; }
+
+.letter {
+  display: inline-block;
+  opacity: 0;
+  filter: blur(14px);
+  transform: translateY(8px);
+  animation: materialize 1.6s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+}
+.letter.space { width: 0.32em; }
+@keyframes materialize {
+  to { opacity: 1; filter: blur(0px); transform: translateY(0); }
+}
+
+.scroll-ind {
+  position: absolute;
+  bottom: 36px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 5;
+  font-size: 9.5px;
+  letter-spacing: 0.42em;
+  text-transform: uppercase;
+  color: var(--coral);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  text-shadow: 0 0 14px rgba(58, 51, 64, 0.5), 0 1px 2px rgba(58, 51, 64, 0.4);
+}
+.scroll-ind .line { background: linear-gradient(180deg, var(--coral-deep), transparent) !important; }
+.scroll-ind .line {
+  width: 1px;
+  height: 56px;
+  background: linear-gradient(180deg, rgba(255,255,255,0.7), transparent);
+  animation: scrollLine 2.6s ease-in-out infinite;
+}
+@keyframes scrollLine {
+  0%, 100% { opacity: 0.3; transform: scaleY(0.6); }
+  50% { opacity: 0.95; transform: scaleY(1); }
+}
+
+.section {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  isolation: isolate;
+}
+.section-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+.section-bg::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--section-img, linear-gradient(180deg, #ece7e1 0%, #e0d8db 100%));
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+  opacity: 1;
+  -webkit-mask-image: linear-gradient(180deg,
+    transparent 0%,
+    rgba(0,0,0,0.7) 8%,
+    #000 20%,
+    #000 80%,
+    rgba(0,0,0,0.7) 92%,
+    transparent 100%);
+  mask-image: linear-gradient(180deg,
+    transparent 0%,
+    rgba(0,0,0,0.7) 8%,
+    #000 20%,
+    #000 80%,
+    rgba(0,0,0,0.7) 92%,
+    transparent 100%);
+}
+.section-bg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(245, 243, 240, 0.18) 0%, rgba(232, 220, 214, 0.10) 50%, rgba(201, 196, 212, 0.18) 100%);
+}
+body {
+  background:
+    radial-gradient(ellipse 70% 50% at 50% 20%, var(--wash-top, #e9dcd8) 0%, transparent 60%),
+    radial-gradient(ellipse 80% 60% at 50% 60%, var(--wash-mid, #d8cdd2) 0%, transparent 65%),
+    radial-gradient(ellipse 90% 70% at 50% 100%, var(--wash-bot, #b9b0c2) 0%, transparent 70%),
+    var(--wash-base, #d0c5cc);
+  background-attachment: fixed;
+}
+.section-inner {
+  position: relative;
+  z-index: 2;
+}
+
+.pillar {
+  position: absolute;
+  top: -10%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 280px;
+  height: 130%;
+  background:
+    radial-gradient(ellipse 50% 80% at 50% 50%,
+      rgba(244, 181, 176, 0.55) 0%,
+      rgba(217, 100, 92, 0.18) 30%,
+      transparent 70%);
+  filter: blur(30px);
+  opacity: var(--pillar-opacity);
+  animation: breathe 7s ease-in-out infinite;
+  pointer-events: none;
+  z-index: 1;
+  mix-blend-mode: screen;
+}
+@keyframes breathe {
+  0%, 100% { opacity: calc(var(--pillar-opacity) * 0.85); transform: translateX(-50%) scaleY(1); }
+  50% { opacity: var(--pillar-opacity); transform: translateX(-50%) scaleY(1.04); }
+}
+
+.manifesto {
+  padding: 200px 40px 220px;
+  text-align: center;
+}
+.manifesto-eyebrow { margin-bottom: 48px; }
+.manifesto-text {
+  font-family: var(--display);
+  font-weight: 300;
+  font-size: clamp(28px, 3.4vw, 50px);
+  line-height: 1.35;
+  letter-spacing: -0.005em;
+  color: var(--ink);
+  max-width: 1100px;
+  margin: 0 auto;
+  text-wrap: balance;
+}
+.manifesto-text em {
+  font-style: italic;
+  color: var(--coral-deep);
+}
+.manifesto-sig {
+  margin-top: 72px;
+  font-size: 10px;
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+  color: var(--coral-deep);
+}
+
+.fleet {
+  padding: 140px 0 180px;
+}
+.fleet-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  padding: 0 56px 80px;
+  gap: 60px;
+}
+.fleet-title {
+  font-size: clamp(56px, 7.5vw, 120px);
+}
+.fleet-meta {
+  text-align: right;
+  max-width: 320px;
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--ink-soft);
+}
+
+.fleet-rail {
+  display: flex;
+  gap: 32px;
+  padding: 0 56px 40px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.fleet-rail::-webkit-scrollbar { display: none; }
+
+.fleet-card {
+  flex: 0 0 460px;
+  scroll-snap-align: center;
+  position: relative;
+  padding: 40px 32px 36px;
+  border-radius: 4px;
+  transition: transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
+  background: linear-gradient(180deg, rgba(255,255,255,0.18) 0%, rgba(255,255,255,0.04) 100%);
+  border: 0.5px solid rgba(255,255,255,0.4);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+.fleet-card:hover {
+  transform: translateY(-6px) rotate(-0.3deg);
+}
+.fleet-card-num {
+  font-size: 9.5px;
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+  color: var(--coral-deep);
+  margin-bottom: 24px;
+}
+.fleet-stage {
+  height: 240px;
+  position: relative;
+  margin: 0 auto 36px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.fleet-name {
+  font-family: var(--display);
+  font-weight: 300;
+  font-style: italic;
+  font-size: 56px;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  margin-bottom: 14px;
+}
+.fleet-card:hover .fleet-name { color: var(--coral-deep); transition: color 0.6s ease; }
+.fleet-desc {
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--ink-soft);
+  margin-bottom: 28px;
+  font-style: italic;
+  max-width: 360px;
+}
+.fleet-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  border-top: 0.5px solid rgba(58, 51, 64, 0.18);
+  padding-top: 20px;
+}
+.fleet-rate {
+  font-size: 10px;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+.fleet-rate strong {
+  font-weight: 500;
+  font-size: 12px;
+  letter-spacing: 0.18em;
+  color: var(--coral-deep);
+}
+.fleet-reserve {
+  font-size: 10px;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: var(--coral-deep);
+  border-bottom: 0.5px solid var(--coral-deep);
+  padding-bottom: 3px;
+  transition: opacity 0.4s ease;
+}
+.fleet-reserve:hover { opacity: 0.6; }
+
+.fleet-cue {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 56px;
+  margin-top: 12px;
+}
+.fleet-cue .progress {
+  flex: 1;
+  height: 1px;
+  background: rgba(58, 51, 64, 0.15);
+  position: relative;
+  margin: 0 32px;
+}
+.fleet-cue .progress::after {
+  content: "";
+  position: absolute;
+  left: 0; top: 0;
+  height: 100%;
+  width: var(--pp, 16%);
+  background: var(--coral-deep);
+  transition: width 0.3s ease;
+}
+.fleet-cue .label {
+  font-size: 9.5px;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  color: var(--coral-deep);
+}
+.fleet-cue .label.muted { color: var(--ink-soft); }
+
+.car-svg {
+  width: 100%;
+  max-width: 420px;
+  height: auto;
+  filter: drop-shadow(0 30px 30px rgba(58, 51, 64, 0.18));
+}
+
+.car-mirror {
+  position: absolute;
+  bottom: -2px;
+  left: 50%;
+  transform: translateX(-50%) scaleY(-1);
+  width: 100%;
+  max-width: 420px;
+  opacity: 0.32;
+  -webkit-mask-image: linear-gradient(180deg, black 0%, transparent 80%);
+  mask-image: linear-gradient(180deg, black 0%, transparent 80%);
+  filter: blur(1px);
+  animation: ripple calc(6s / var(--ripple-amp, 1)) ease-in-out infinite;
+}
+.car-mirror svg { width: 100%; height: auto; }
+
+@keyframes ripple {
+  0%, 100% { transform: translateX(-50%) scaleY(-1) skewX(0deg) translateY(0); }
+  25% { transform: translateX(-50%) scaleY(-1) skewX(calc(0.3deg * var(--ripple-amp))) translateY(calc(1px * var(--ripple-amp))); }
+  75% { transform: translateX(-50%) scaleY(-1) skewX(calc(-0.3deg * var(--ripple-amp))) translateY(calc(-1px * var(--ripple-amp))); }
+}
+
+.water-line {
+  position: absolute;
+  bottom: 50%;
+  left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.5) 50%, transparent 100%);
+  z-index: 3;
+}
+
+.cinematic {
+  height: 100vh;
+  min-height: 760px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.cinematic .pillar {
+  width: 360px;
+  height: 110%;
+  filter: blur(40px);
+  opacity: calc(var(--pillar-opacity) * 1.2);
+}
+.cinematic-content {
+  position: relative;
+  z-index: 4;
+  text-align: center;
+  width: 100%;
+}
+.cinematic-stage {
+  position: relative;
+  height: 380px;
+  margin: 0 auto;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.cinematic-stage .car-svg { max-width: 720px; }
+.cinematic-stage .car-mirror { max-width: 720px; }
+.cinematic-text {
+  margin-top: 60px;
+  font-family: var(--display);
+  font-weight: 300;
+  font-style: italic;
+  font-size: clamp(28px, 3vw, 44px);
+  line-height: 1.3;
+  color: var(--ink);
+  letter-spacing: -0.005em;
+  text-wrap: balance;
+}
+.cinematic-text em { color: var(--coral-deep); }
+.cinematic-tag {
+  margin-top: 28px;
+  font-size: 10px;
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+  color: var(--coral-deep);
+}
+.cinematic-text strong { color: var(--ink); font-weight: 300; }
+
+.locations {
+  padding: 180px 56px 180px;
+}
+.locations-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 80px;
+}
+.locations-head .eyebrow { color: var(--ink-soft); }
+.locations-list {
+  list-style: none;
+  border-top: 0.5px solid rgba(58, 51, 64, 0.15);
+}
+.location-row {
+  display: grid;
+  grid-template-columns: 80px 1fr auto auto;
+  gap: 40px;
+  align-items: baseline;
+  padding: 36px 8px;
+  border-bottom: 0.5px solid rgba(58, 51, 64, 0.15);
+  cursor: none;
+  transition: background 0.6s ease, padding-left 0.6s ease;
+}
+.location-row:hover {
+  background: linear-gradient(90deg, transparent 0%, rgba(244, 181, 176, 0.18) 30%, rgba(244, 181, 176, 0.18) 70%, transparent 100%);
+  padding-left: 32px;
+}
+.location-row:hover .location-name {
+  color: var(--coral-deep);
+  font-style: italic;
+}
+.location-num {
+  font-size: 10px;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--coral-deep);
+}
+.location-name {
+  font-family: var(--display);
+  font-weight: 300;
+  font-size: clamp(48px, 5.8vw, 96px);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  transition: color 0.6s ease, font-style 0.6s ease;
+}
+.location-tag {
+  font-size: 10px;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--ink);
+  text-align: right;
+  max-width: 280px;
+}
+.location-arrow {
+  font-size: 18px;
+  font-weight: 200;
+  color: var(--ink-soft);
+  transition: color 0.6s ease, transform 0.6s ease;
+}
+.location-row:hover .location-arrow {
+  color: var(--coral-deep);
+  transform: translateX(8px);
+}
+
+.footer {
+  position: relative;
+  padding: 120px 56px 56px;
+  background: linear-gradient(180deg, transparent 0%, rgba(182, 175, 196, 0.4) 40%, rgba(168, 176, 190, 0.55) 100%);
+  text-align: center;
+  overflow: hidden;
+}
+.footer-mark {
+  font-family: var(--display);
+  font-weight: 300;
+  font-size: clamp(72px, 14vw, 200px);
+  letter-spacing: 0.14em;
+  line-height: 0.95;
+  color: var(--coral-deep);
+  margin-bottom: 28px;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.footer-line {
+  font-family: var(--display);
+  font-style: italic;
+  font-weight: 300;
+  font-size: 22px;
+  color: var(--ink);
+  margin-bottom: 80px;
+}
+.footer-line em { color: var(--coral-deep); font-style: italic; }
+.footer-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 9.5px;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: var(--ink);
+  border-top: 0.5px solid rgba(58, 51, 64, 0.3);
+  padding-top: 32px;
+}
+.footer-meta a { color: var(--ink); transition: color 0.4s ease; }
+.footer-meta a:hover { color: var(--coral-deep); }
+.footer-meta .mail { color: var(--coral-deep); }
+.footer-meta .links { display: flex; gap: 32px; }
+
+.mist-canvas {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 50;
+  opacity: calc(var(--mist-density) / 100);
+  mix-blend-mode: screen;
+}
+
+.reveal {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 1.4s cubic-bezier(0.2, 0.7, 0.2, 1), transform 1.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.reveal.in {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.no-motion .car-mirror,
+.no-motion .pillar,
+.no-motion .scroll-ind .line,
+.no-motion .letter { animation: none !important; }
+.no-motion .letter { opacity: 1; filter: none; transform: none; }
+.no-motion .reveal { opacity: 1; transform: none; }
+
+.drop-hint {
+  position: absolute;
+  inset: auto 0 24px 0;
+  z-index: 4;
+  text-align: center;
+  font-size: 9.5px;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.55);
+  pointer-events: none;
+}
+
+@media (max-width: 900px) {
+  .nav { padding: 22px 24px; }
+  .nav-links { gap: 22px; font-size: 9.5px; }
+  .fleet-head, .fleet-cue { padding-left: 24px; padding-right: 24px; flex-direction: column; align-items: flex-start; gap: 24px; }
+  .fleet-meta { text-align: left; }
+  .fleet-rail { padding-left: 24px; padding-right: 24px; }
+  .fleet-card { flex-basis: 88vw; }
+  .location-row { grid-template-columns: 40px 1fr auto; }
+  .location-tag { display: none; }
+  .locations { padding: 100px 24px; }
+}
+
+/* ─── Loading screen ────────────────────────────────────────────────── */
+#aether-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 100000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background:
+    radial-gradient(ellipse 70% 50% at 50% 20%, #e9dcd8 0%, transparent 60%),
+    radial-gradient(ellipse 80% 60% at 50% 60%, #d8cdd2 0%, transparent 65%),
+    radial-gradient(ellipse 90% 70% at 50% 100%, #b9b0c2 0%, transparent 70%),
+    #cfc4cb;
+  color: #3a3340;
+  font-family: 'Inter', system-ui, sans-serif;
+  overflow: hidden;
+  transition: opacity 0.9s cubic-bezier(0.2, 0.7, 0.2, 1),
+              visibility 0s linear 0.9s;
+}
+#aether-loader.is-out {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+#aether-loader::before,
+#aether-loader::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+  pointer-events: none;
+  mix-blend-mode: screen;
+}
+#aether-loader::before {
+  width: 60vmin; height: 60vmin;
+  left: -10vmin; top: -10vmin;
+  background: radial-gradient(circle, rgba(244,181,176,0.55), transparent 65%);
+  animation: orbA 14s ease-in-out infinite alternate;
+}
+#aether-loader::after {
+  width: 70vmin; height: 70vmin;
+  right: -15vmin; bottom: -15vmin;
+  background: radial-gradient(circle, rgba(217,100,92,0.35), transparent 65%);
+  animation: orbB 18s ease-in-out infinite alternate;
+}
+@keyframes orbA {
+  0%   { transform: translate(0, 0) scale(1); }
+  100% { transform: translate(20vmin, 14vmin) scale(1.15); }
+}
+@keyframes orbB {
+  0%   { transform: translate(0, 0) scale(1); }
+  100% { transform: translate(-18vmin, -10vmin) scale(1.1); }
+}
+.ld-eyebrow {
+  position: relative;
+  z-index: 2;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.45em;
+  text-transform: uppercase;
+  color: #d9645c;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  opacity: 0;
+  animation: ldFade 0.8s 0.1s cubic-bezier(0.2,0.7,0.2,1) forwards;
+}
+.ld-eyebrow .pulse {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: #d9645c;
+  box-shadow: 0 0 0 0 rgba(217,100,92,0.5);
+  animation: ldPulse 1.6s ease-out infinite;
+}
+@keyframes ldPulse {
+  0%   { box-shadow: 0 0 0 0 rgba(217,100,92,0.5); }
+  100% { box-shadow: 0 0 0 14px rgba(217,100,92,0); }
+}
+.ld-mark {
+  position: relative;
+  z-index: 2;
+  margin-top: 30px;
+  margin-bottom: 14px;
+  font-family: 'Cormorant Garamond', 'Times New Roman', serif;
+  font-weight: 300;
+  font-size: clamp(72px, 12vw, 180px);
+  letter-spacing: 0.32em;
+  line-height: 1;
+  color: #3a3340;
+  display: flex;
+  gap: 0;
+  text-indent: 0.32em;
+}
+.ld-mark span {
+  display: inline-block;
+  opacity: 0;
+  filter: blur(14px);
+  transform: translateY(8px);
+  animation: ldMaterialize 1.4s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+}
+.ld-mark span:nth-child(1) { animation-delay: 0.20s; }
+.ld-mark span:nth-child(2) { animation-delay: 0.32s; }
+.ld-mark span:nth-child(3) { animation-delay: 0.44s; }
+.ld-mark span:nth-child(4) { animation-delay: 0.56s; }
+.ld-mark span:nth-child(5) { animation-delay: 0.68s; }
+.ld-mark span:nth-child(6) { animation-delay: 0.80s; }
+.ld-mark .accent { color: #d9645c; font-style: italic; letter-spacing: 0; }
+@keyframes ldMaterialize {
+  to { opacity: 1; filter: blur(0); transform: translateY(0); }
+}
+.ld-tag {
+  position: relative;
+  z-index: 2;
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-weight: 300;
+  font-size: 18px;
+  color: #6b6470;
+  margin-bottom: 56px;
+  opacity: 0;
+  animation: ldFade 1s 0.9s cubic-bezier(0.2,0.7,0.2,1) forwards;
+}
+@keyframes ldFade { to { opacity: 1; } }
+.ld-track {
+  position: relative;
+  z-index: 2;
+  width: min(420px, 60vw);
+  height: 1px;
+  background: rgba(58, 51, 64, 0.18);
+  overflow: hidden;
+  opacity: 0;
+  animation: ldFade 0.8s 1s cubic-bezier(0.2,0.7,0.2,1) forwards;
+}
+.ld-fill {
+  position: absolute;
+  inset: 0 100% 0 0;
+  background: linear-gradient(90deg, #f4b5b0, #d9645c);
+  box-shadow: 0 0 12px rgba(217,100,92,0.5);
+  animation: ldFill 2.0s 1.05s cubic-bezier(0.65, 0, 0.35, 1) forwards;
+}
+@keyframes ldFill {
+  0%   { right: 100%; }
+  100% { right: 0%; }
+}
+.ld-meta {
+  position: relative;
+  z-index: 2;
+  margin-top: 18px;
+  display: flex;
+  justify-content: space-between;
+  width: min(420px, 60vw);
+  font-size: 9px;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  color: #6b6470;
+  opacity: 0;
+  animation: ldFade 0.8s 1.1s cubic-bezier(0.2,0.7,0.2,1) forwards;
+}
+.ld-meta .right { color: #d9645c; }
+.ld-corners {
+  position: absolute;
+  z-index: 2;
+  inset: 32px;
+  pointer-events: none;
+}
+.ld-corners .c {
+  position: absolute;
+  width: 28px; height: 28px;
+  border: 0.5px solid rgba(58, 51, 64, 0.35);
+  opacity: 0;
+  animation: ldFade 1s 0.4s cubic-bezier(0.2,0.7,0.2,1) forwards;
+}
+.ld-corners .tl { top: 0; left: 0; border-right: 0; border-bottom: 0; }
+.ld-corners .tr { top: 0; right: 0; border-left: 0; border-bottom: 0; }
+.ld-corners .bl { bottom: 0; left: 0; border-right: 0; border-top: 0; }
+.ld-corners .br { bottom: 0; right: 0; border-left: 0; border-top: 0; }
+.ld-foot {
+  position: absolute;
+  bottom: 32px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2;
+  font-size: 9px;
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+  color: #6b6470;
+  opacity: 0;
+  animation: ldFade 1s 1.2s cubic-bezier(0.2,0.7,0.2,1) forwards;
+}
+.ld-foot em { color: #d9645c; font-style: italic; letter-spacing: 0.1em; }
+</style>
+</head>
+<body>
+
+<div id="aether-loader" aria-hidden="false">
+  <div class="ld-corners">
+    <div class="c tl"></div><div class="c tr"></div>
+    <div class="c bl"></div><div class="c br"></div>
+  </div>
+  <div class="ld-eyebrow"><span class="pulse"></span>EST · MMXXVI · ZURICH<span class="pulse"></span></div>
+  <div class="ld-mark" aria-label="AETHER">
+    <span>A</span><span>E</span><span>T</span><span>H</span><span>E</span><span>R</span>
+  </div>
+  <div class="ld-tag">A quiet machine, awakening.</div>
+  <div class="ld-track"><div class="ld-fill"></div></div>
+  <div class="ld-meta">
+    <div>PREPARING THE FLEET</div>
+    <div class="right">— №&nbsp;01 / 06 —</div>
+  </div>
+  <div class="ld-foot">DRIVE <em>THE</em> SUBLIME</div>
+</div>
+
+<script>
+  (function () {
+    var startedAt = Date.now();
+    var MIN_MS = 2600;
+    function hide() {
+      var el = document.getElementById('aether-loader');
+      if (!el) return;
+      var wait = Math.max(0, MIN_MS - (Date.now() - startedAt));
+      setTimeout(function () { el.classList.add('is-out'); }, wait);
+    }
+    if (document.readyState === 'complete') hide();
+    else window.addEventListener('load', hide);
+  })();
+</script>
+
+<div id="root"></div>
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+
+<script type="text/babel">
+// tweaks-panel — Reusable Tweaks shell + form-control helpers.
+
+const __TWEAKS_STYLE = `
+  .twk-panel{position:fixed;right:16px;bottom:16px;z-index:2147483646;width:280px;
+    max-height:calc(100vh - 32px);display:flex;flex-direction:column;
+    transform:scale(var(--dc-inv-zoom,1));transform-origin:bottom right;
+    background:rgba(250,249,247,.78);color:#29261b;
+    -webkit-backdrop-filter:blur(24px) saturate(160%);backdrop-filter:blur(24px) saturate(160%);
+    border:.5px solid rgba(255,255,255,.6);border-radius:14px;
+    box-shadow:0 1px 0 rgba(255,255,255,.5) inset,0 12px 40px rgba(0,0,0,.18);
+    font:11.5px/1.4 ui-sans-serif,system-ui,-apple-system,sans-serif;overflow:hidden}
+  .twk-hd{display:flex;align-items:center;justify-content:space-between;
+    padding:10px 8px 10px 14px;cursor:move;user-select:none}
+  .twk-hd b{font-size:12px;font-weight:600;letter-spacing:.01em}
+  .twk-x{appearance:none;border:0;background:transparent;color:rgba(41,38,27,.55);
+    width:22px;height:22px;border-radius:6px;cursor:default;font-size:13px;line-height:1}
+  .twk-x:hover{background:rgba(0,0,0,.06);color:#29261b}
+  .twk-body{padding:2px 14px 14px;display:flex;flex-direction:column;gap:10px;
+    overflow-y:auto;overflow-x:hidden;min-height:0;
+    scrollbar-width:thin;scrollbar-color:rgba(0,0,0,.15) transparent}
+  .twk-body::-webkit-scrollbar{width:8px}
+  .twk-body::-webkit-scrollbar-track{background:transparent;margin:2px}
+  .twk-body::-webkit-scrollbar-thumb{background:rgba(0,0,0,.15);border-radius:4px;
+    border:2px solid transparent;background-clip:content-box}
+  .twk-body::-webkit-scrollbar-thumb:hover{background:rgba(0,0,0,.25);
+    border:2px solid transparent;background-clip:content-box}
+  .twk-row{display:flex;flex-direction:column;gap:5px}
+  .twk-row-h{flex-direction:row;align-items:center;justify-content:space-between;gap:10px}
+  .twk-lbl{display:flex;justify-content:space-between;align-items:baseline;
+    color:rgba(41,38,27,.72)}
+  .twk-lbl>span:first-child{font-weight:500}
+  .twk-val{color:rgba(41,38,27,.5);font-variant-numeric:tabular-nums}
+  .twk-sect{font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;
+    color:rgba(41,38,27,.45);padding:10px 0 0}
+  .twk-sect:first-child{padding-top:0}
+  .twk-field{appearance:none;width:100%;height:26px;padding:0 8px;
+    border:.5px solid rgba(0,0,0,.1);border-radius:7px;
+    background:rgba(255,255,255,.6);color:inherit;font:inherit;outline:none}
+  .twk-field:focus{border-color:rgba(0,0,0,.25);background:rgba(255,255,255,.85)}
+  select.twk-field{padding-right:22px;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'><path fill='rgba(0,0,0,.5)' d='M0 0h10L5 6z'/></svg>");
+    background-repeat:no-repeat;background-position:right 8px center}
+  .twk-slider{appearance:none;-webkit-appearance:none;width:100%;height:4px;margin:6px 0;
+    border-radius:999px;background:rgba(0,0,0,.12);outline:none}
+  .twk-slider::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;
+    width:14px;height:14px;border-radius:50%;background:#fff;
+    border:.5px solid rgba(0,0,0,.12);box-shadow:0 1px 3px rgba(0,0,0,.2);cursor:default}
+  .twk-slider::-moz-range-thumb{width:14px;height:14px;border-radius:50%;
+    background:#fff;border:.5px solid rgba(0,0,0,.12);box-shadow:0 1px 3px rgba(0,0,0,.2);cursor:default}
+  .twk-seg{position:relative;display:flex;padding:2px;border-radius:8px;
+    background:rgba(0,0,0,.06);user-select:none}
+  .twk-seg-thumb{position:absolute;top:2px;bottom:2px;border-radius:6px;
+    background:rgba(255,255,255,.9);box-shadow:0 1px 2px rgba(0,0,0,.12);
+    transition:left .15s cubic-bezier(.3,.7,.4,1),width .15s}
+  .twk-seg.dragging .twk-seg-thumb{transition:none}
+  .twk-seg button{appearance:none;position:relative;z-index:1;flex:1;border:0;
+    background:transparent;color:inherit;font:inherit;font-weight:500;min-height:22px;
+    border-radius:6px;cursor:default;padding:4px 6px;line-height:1.2;
+    overflow-wrap:anywhere}
+  .twk-toggle{position:relative;width:32px;height:18px;border:0;border-radius:999px;
+    background:rgba(0,0,0,.15);transition:background .15s;cursor:default;padding:0}
+  .twk-toggle[data-on="1"]{background:#34c759}
+  .twk-toggle i{position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;
+    background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:transform .15s}
+  .twk-toggle[data-on="1"] i{transform:translateX(14px)}
+  .twk-num{display:flex;align-items:center;height:26px;padding:0 0 0 8px;
+    border:.5px solid rgba(0,0,0,.1);border-radius:7px;background:rgba(255,255,255,.6)}
+  .twk-num-lbl{font-weight:500;color:rgba(41,38,27,.6);cursor:ew-resize;
+    user-select:none;padding-right:8px}
+  .twk-num input{flex:1;min-width:0;height:100%;border:0;background:transparent;
+    font:inherit;font-variant-numeric:tabular-nums;text-align:right;padding:0 8px 0 0;
+    outline:none;color:inherit;-moz-appearance:textfield}
+  .twk-num input::-webkit-inner-spin-button,.twk-num input::-webkit-outer-spin-button{
+    -webkit-appearance:none;margin:0}
+  .twk-num-unit{padding-right:8px;color:rgba(41,38,27,.45)}
+  .twk-btn{appearance:none;height:26px;padding:0 12px;border:0;border-radius:7px;
+    background:rgba(0,0,0,.78);color:#fff;font:inherit;font-weight:500;cursor:default}
+  .twk-btn:hover{background:rgba(0,0,0,.88)}
+  .twk-btn.secondary{background:rgba(0,0,0,.06);color:inherit}
+  .twk-btn.secondary:hover{background:rgba(0,0,0,.1)}
+  .twk-swatch{appearance:none;-webkit-appearance:none;width:56px;height:22px;
+    border:.5px solid rgba(0,0,0,.1);border-radius:6px;padding:0;cursor:default;
+    background:transparent;flex-shrink:0}
+  .twk-swatch::-webkit-color-swatch-wrapper{padding:0}
+  .twk-swatch::-webkit-color-swatch{border:0;border-radius:5.5px}
+  .twk-swatch::-moz-color-swatch{border:0;border-radius:5.5px}
+  .twk-chips{display:flex;gap:6px}
+  .twk-chip{position:relative;appearance:none;flex:1;min-width:0;height:46px;
+    padding:0;border:0;border-radius:6px;overflow:hidden;cursor:default;
+    box-shadow:0 0 0 .5px rgba(0,0,0,.12),0 1px 2px rgba(0,0,0,.06);
+    transition:transform .12s cubic-bezier(.3,.7,.4,1),box-shadow .12s}
+  .twk-chip:hover{transform:translateY(-1px);
+    box-shadow:0 0 0 .5px rgba(0,0,0,.18),0 4px 10px rgba(0,0,0,.12)}
+  .twk-chip[data-on="1"]{box-shadow:0 0 0 1.5px rgba(0,0,0,.85),
+    0 2px 6px rgba(0,0,0,.15)}
+  .twk-chip>span{position:absolute;top:0;bottom:0;right:0;width:34%;
+    display:flex;flex-direction:column;box-shadow:-1px 0 0 rgba(0,0,0,.1)}
+  .twk-chip>span>i{flex:1;box-shadow:0 -1px 0 rgba(0,0,0,.1)}
+  .twk-chip>span>i:first-child{box-shadow:none}
+  .twk-chip svg{position:absolute;top:6px;left:6px;width:13px;height:13px;
+    filter:drop-shadow(0 1px 1px rgba(0,0,0,.3))}
+`;
+
+function useTweaks(defaults) {
+  const [values, setValues] = React.useState(defaults);
+  const setTweak = React.useCallback((keyOrEdits, val) => {
+    const edits = typeof keyOrEdits === 'object' && keyOrEdits !== null
+      ? keyOrEdits : { [keyOrEdits]: val };
+    setValues((prev) => ({ ...prev, ...edits }));
+    window.parent.postMessage({ type: '__edit_mode_set_keys', edits }, '*');
+    window.dispatchEvent(new CustomEvent('tweakchange', { detail: edits }));
+  }, []);
+  return [values, setTweak];
+}
+
+function TweaksPanel({ title = 'Tweaks', noDeckControls = false, children }) {
+  const [open, setOpen] = React.useState(false);
+  const dragRef = React.useRef(null);
+  const hasDeckStage = React.useMemo(
+    () => typeof document !== 'undefined' && !!document.querySelector('deck-stage'),
+    [],
+  );
+  const [railEnabled, setRailEnabled] = React.useState(
+    () => hasDeckStage && !!document.querySelector('deck-stage')?._railEnabled,
+  );
+  React.useEffect(() => {
+    if (!hasDeckStage || railEnabled) return undefined;
+    const onMsg = (e) => {
+      if (e.data && e.data.type === '__omelette_rail_enabled') setRailEnabled(true);
+    };
+    window.addEventListener('message', onMsg);
+    return () => window.removeEventListener('message', onMsg);
+  }, [hasDeckStage, railEnabled]);
+  const [railVisible, setRailVisible] = React.useState(() => {
+    try { return localStorage.getItem('deck-stage.railVisible') !== '0'; } catch (e) { return true; }
+  });
+  const toggleRail = (on) => {
+    setRailVisible(on);
+    window.postMessage({ type: '__deck_rail_visible', on }, '*');
+  };
+  const offsetRef = React.useRef({ x: 16, y: 16 });
+  const PAD = 16;
+
+  const clampToViewport = React.useCallback(() => {
+    const panel = dragRef.current;
+    if (!panel) return;
+    const w = panel.offsetWidth, h = panel.offsetHeight;
+    const maxRight = Math.max(PAD, window.innerWidth - w - PAD);
+    const maxBottom = Math.max(PAD, window.innerHeight - h - PAD);
+    offsetRef.current = {
+      x: Math.min(maxRight, Math.max(PAD, offsetRef.current.x)),
+      y: Math.min(maxBottom, Math.max(PAD, offsetRef.current.y)),
+    };
+    panel.style.right = offsetRef.current.x + 'px';
+    panel.style.bottom = offsetRef.current.y + 'px';
+  }, []);
+
+  React.useEffect(() => {
+    if (!open) return;
+    clampToViewport();
+    if (typeof ResizeObserver === 'undefined') {
+      window.addEventListener('resize', clampToViewport);
+      return () => window.removeEventListener('resize', clampToViewport);
+    }
+    const ro = new ResizeObserver(clampToViewport);
+    ro.observe(document.documentElement);
+    return () => ro.disconnect();
+  }, [open, clampToViewport]);
+
+  React.useEffect(() => {
+    const onMsg = (e) => {
+      const t = e?.data?.type;
+      if (t === '__activate_edit_mode') setOpen(true);
+      else if (t === '__deactivate_edit_mode') setOpen(false);
+    };
+    window.addEventListener('message', onMsg);
+    window.parent.postMessage({ type: '__edit_mode_available' }, '*');
+    return () => window.removeEventListener('message', onMsg);
+  }, []);
+
+  const dismiss = () => {
+    setOpen(false);
+    window.parent.postMessage({ type: '__edit_mode_dismissed' }, '*');
+  };
+
+  const onDragStart = (e) => {
+    const panel = dragRef.current;
+    if (!panel) return;
+    const r = panel.getBoundingClientRect();
+    const sx = e.clientX, sy = e.clientY;
+    const startRight = window.innerWidth - r.right;
+    const startBottom = window.innerHeight - r.bottom;
+    const move = (ev) => {
+      offsetRef.current = {
+        x: startRight - (ev.clientX - sx),
+        y: startBottom - (ev.clientY - sy),
+      };
+      clampToViewport();
+    };
+    const up = () => {
+      window.removeEventListener('mousemove', move);
+      window.removeEventListener('mouseup', up);
+    };
+    window.addEventListener('mousemove', move);
+    window.addEventListener('mouseup', up);
+  };
+
+  if (!open) return null;
+  return (
+    <>
+      <style>{__TWEAKS_STYLE}</style>
+      <div ref={dragRef} className="twk-panel" data-noncommentable=""
+           style={{ right: offsetRef.current.x, bottom: offsetRef.current.y }}>
+        <div className="twk-hd" onMouseDown={onDragStart}>
+          <b>{title}</b>
+          <button className="twk-x" aria-label="Close tweaks"
+                  onMouseDown={(e) => e.stopPropagation()}
+                  onClick={dismiss}>✕</button>
+        </div>
+        <div className="twk-body">
+          {children}
+          {hasDeckStage && railEnabled && !noDeckControls && (
+            <TweakSection label="Deck">
+              <TweakToggle label="Thumbnail rail" value={railVisible} onChange={toggleRail} />
+            </TweakSection>
+          )}
+        </div>
+      </div>
+    </>
+  );
+}
+
+function TweakSection({ label, children }) {
+  return (
+    <>
+      <div className="twk-sect">{label}</div>
+      {children}
+    </>
+  );
+}
+
+function TweakRow({ label, value, children, inline = false }) {
+  return (
+    <div className={inline ? 'twk-row twk-row-h' : 'twk-row'}>
+      <div className="twk-lbl">
+        <span>{label}</span>
+        {value != null && <span className="twk-val">{value}</span>}
+      </div>
+      {children}
+    </div>
+  );
+}
+
+function TweakSlider({ label, value, min = 0, max = 100, step = 1, unit = '', onChange }) {
+  return (
+    <TweakRow label={label} value={`${value}${unit}`}>
+      <input type="range" className="twk-slider" min={min} max={max} step={step}
+             value={value} onChange={(e) => onChange(Number(e.target.value))} />
+    </TweakRow>
+  );
+}
+
+function TweakToggle({ label, value, onChange }) {
+  return (
+    <div className="twk-row twk-row-h">
+      <div className="twk-lbl"><span>{label}</span></div>
+      <button type="button" className="twk-toggle" data-on={value ? '1' : '0'}
+              role="switch" aria-checked={!!value}
+              onClick={() => onChange(!value)}><i /></button>
+    </div>
+  );
+}
+
+function TweakRadio({ label, value, options, onChange }) {
+  const trackRef = React.useRef(null);
+  const [dragging, setDragging] = React.useState(false);
+  const valueRef = React.useRef(value);
+  valueRef.current = value;
+
+  const labelLen = (o) => String(typeof o === 'object' ? o.label : o).length;
+  const maxLen = options.reduce((m, o) => Math.max(m, labelLen(o)), 0);
+  const fitsAsSegments = maxLen <= ({ 2: 16, 3: 10 }[options.length] ?? 0);
+  if (!fitsAsSegments) {
+    const resolve = (s) => {
+      const m = options.find((o) => String(typeof o === 'object' ? o.value : o) === s);
+      return m === undefined ? s : typeof m === 'object' ? m.value : m;
+    };
+    return <TweakSelect label={label} value={value} options={options}
+                        onChange={(s) => onChange(resolve(s))} />;
+  }
+  const opts = options.map((o) => (typeof o === 'object' ? o : { value: o, label: o }));
+  const idx = Math.max(0, opts.findIndex((o) => o.value === value));
+  const n = opts.length;
+
+  const segAt = (clientX) => {
+    const r = trackRef.current.getBoundingClientRect();
+    const inner = r.width - 4;
+    const i = Math.floor(((clientX - r.left - 2) / inner) * n);
+    return opts[Math.max(0, Math.min(n - 1, i))].value;
+  };
+
+  const onPointerDown = (e) => {
+    setDragging(true);
+    const v0 = segAt(e.clientX);
+    if (v0 !== valueRef.current) onChange(v0);
+    const move = (ev) => {
+      if (!trackRef.current) return;
+      const v = segAt(ev.clientX);
+      if (v !== valueRef.current) onChange(v);
+    };
+    const up = () => {
+      setDragging(false);
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', up);
+    };
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', up);
+  };
+
+  return (
+    <TweakRow label={label}>
+      <div ref={trackRef} role="radiogroup" onPointerDown={onPointerDown}
+           className={dragging ? 'twk-seg dragging' : 'twk-seg'}>
+        <div className="twk-seg-thumb"
+             style={{ left: `calc(2px + ${idx} * (100% - 4px) / ${n})`,
+                      width: `calc((100% - 4px) / ${n})` }} />
+        {opts.map((o) => (
+          <button key={o.value} type="button" role="radio" aria-checked={o.value === value}>
+            {o.label}
+          </button>
+        ))}
+      </div>
+    </TweakRow>
+  );
+}
+
+function TweakSelect({ label, value, options, onChange }) {
+  return (
+    <TweakRow label={label}>
+      <select className="twk-field" value={value} onChange={(e) => onChange(e.target.value)}>
+        {options.map((o) => {
+          const v = typeof o === 'object' ? o.value : o;
+          const l = typeof o === 'object' ? o.label : o;
+          return <option key={v} value={v}>{l}</option>;
+        })}
+      </select>
+    </TweakRow>
+  );
+}
+
+function TweakText({ label, value, placeholder, onChange }) {
+  return (
+    <TweakRow label={label}>
+      <input className="twk-field" type="text" value={value} placeholder={placeholder}
+             onChange={(e) => onChange(e.target.value)} />
+    </TweakRow>
+  );
+}
+
+function TweakNumber({ label, value, min, max, step = 1, unit = '', onChange }) {
+  const clamp = (n) => {
+    if (min != null && n < min) return min;
+    if (max != null && n > max) return max;
+    return n;
+  };
+  const startRef = React.useRef({ x: 0, val: 0 });
+  const onScrubStart = (e) => {
+    e.preventDefault();
+    startRef.current = { x: e.clientX, val: value };
+    const decimals = (String(step).split('.')[1] || '').length;
+    const move = (ev) => {
+      const dx = ev.clientX - startRef.current.x;
+      const raw = startRef.current.val + dx * step;
+      const snapped = Math.round(raw / step) * step;
+      onChange(clamp(Number(snapped.toFixed(decimals))));
+    };
+    const up = () => {
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', up);
+    };
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', up);
+  };
+  return (
+    <div className="twk-num">
+      <span className="twk-num-lbl" onPointerDown={onScrubStart}>{label}</span>
+      <input type="number" value={value} min={min} max={max} step={step}
+             onChange={(e) => onChange(clamp(Number(e.target.value)))} />
+      {unit && <span className="twk-num-unit">{unit}</span>}
+    </div>
+  );
+}
+
+function __twkIsLight(hex) {
+  const h = String(hex).replace('#', '');
+  const x = h.length === 3 ? h.replace(/./g, (c) => c + c) : h.padEnd(6, '0');
+  const n = parseInt(x.slice(0, 6), 16);
+  if (Number.isNaN(n)) return true;
+  const r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+  return r * 299 + g * 587 + b * 114 > 148000;
+}
+
+const __TwkCheck = ({ light }) => (
+  <svg viewBox="0 0 14 14" aria-hidden="true">
+    <path d="M3 7.2 5.8 10 11 4.2" fill="none" strokeWidth="2.2"
+          strokeLinecap="round" strokeLinejoin="round"
+          stroke={light ? 'rgba(0,0,0,.78)' : '#fff'} />
+  </svg>
+);
+
+function TweakColor({ label, value, options, onChange }) {
+  if (!options || !options.length) {
+    return (
+      <div className="twk-row twk-row-h">
+        <div className="twk-lbl"><span>{label}</span></div>
+        <input type="color" className="twk-swatch" value={value}
+               onChange={(e) => onChange(e.target.value)} />
+      </div>
+    );
+  }
+  const key = (o) => String(JSON.stringify(o)).toLowerCase();
+  const cur = key(value);
+  return (
+    <TweakRow label={label}>
+      <div className="twk-chips" role="radiogroup">
+        {options.map((o, i) => {
+          const colors = Array.isArray(o) ? o : [o];
+          const [hero, ...rest] = colors;
+          const sup = rest.slice(0, 4);
+          const on = key(o) === cur;
+          return (
+            <button key={i} type="button" className="twk-chip" role="radio"
+                    aria-checked={on} data-on={on ? '1' : '0'}
+                    aria-label={colors.join(', ')} title={colors.join(' · ')}
+                    style={{ background: hero }}
+                    onClick={() => onChange(o)}>
+              {sup.length > 0 && (
+                <span>
+                  {sup.map((c, j) => <i key={j} style={{ background: c }} />)}
+                </span>
+              )}
+              {on && <__TwkCheck light={__twkIsLight(hero)} />}
+            </button>
+          );
+        })}
+      </div>
+    </TweakRow>
+  );
+}
+
+function TweakButton({ label, onClick, secondary = false }) {
+  return (
+    <button type="button" className={secondary ? 'twk-btn secondary' : 'twk-btn'}
+            onClick={onClick}>{label}</button>
+  );
+}
+
+Object.assign(window, {
+  useTweaks, TweaksPanel, TweakSection, TweakRow,
+  TweakSlider, TweakToggle, TweakRadio, TweakSelect,
+  TweakText, TweakNumber, TweakColor, TweakButton,
+});
+</script>
+
+<script type="text/babel">
+// AETHER — Car silhouette SVGs
+
+const CarPaint = ({ id }) => (
+  <defs>
+    <linearGradient id={`paint-${id}`} x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stopColor="#ffffff" />
+      <stop offset="35%" stopColor="#f5f3f0" />
+      <stop offset="70%" stopColor="#e0d8db" />
+      <stop offset="100%" stopColor="#bcb4c4" />
+    </linearGradient>
+    <linearGradient id={`glass-${id}`} x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stopColor="#c9c4d4" stopOpacity="0.85" />
+      <stop offset="100%" stopColor="#a8b0be" stopOpacity="0.95" />
+    </linearGradient>
+    <radialGradient id={`brake-${id}`} cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stopColor="#ffd1cc" />
+      <stop offset="40%" stopColor="#f4b5b0" />
+      <stop offset="100%" stopColor="#d9645c" />
+    </radialGradient>
+    <linearGradient id={`wheel-${id}`} x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stopColor="#f4b5b0" />
+      <stop offset="100%" stopColor="#d9645c" />
+    </linearGradient>
+    <linearGradient id={`underglow-${id}`} x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stopColor="#d9645c" stopOpacity="0" />
+      <stop offset="100%" stopColor="#d9645c" stopOpacity="0.55" />
+    </linearGradient>
+  </defs>
+);
+
+const ShapeA = ({ id }) => (
+  <g>
+    <ellipse cx="500" cy="195" rx="380" ry="14" fill={`url(#underglow-${id})`} opacity="0.6" />
+    <path d="M 120 180 Q 150 140 230 130 Q 290 92 410 88 Q 540 82 640 96 Q 720 108 770 130 Q 830 138 870 152 Q 890 160 880 180 L 120 180 Z" fill={`url(#paint-${id})`} />
+    <path d="M 250 132 Q 330 100 460 96 Q 600 92 700 110 Q 740 118 760 130 L 250 132 Z" fill={`url(#glass-${id})`} opacity="0.85" />
+    <path d="M 200 168 L 820 168" stroke="rgba(255,255,255,0.7)" strokeWidth="0.6" />
+    <rect x="858" y="148" width="18" height="6" rx="2" fill={`url(#brake-${id})`} />
+    <ellipse cx="138" cy="158" rx="14" ry="3" fill="#fff5d8" opacity="0.85" />
+    <circle cx="270" cy="184" r="36" fill="#3a3340" />
+    <circle cx="270" cy="184" r="28" fill={`url(#wheel-${id})`} />
+    <circle cx="270" cy="184" r="6" fill="#3a3340" />
+    <circle cx="730" cy="184" r="36" fill="#3a3340" />
+    <circle cx="730" cy="184" r="28" fill={`url(#wheel-${id})`} />
+    <circle cx="730" cy="184" r="6" fill="#3a3340" />
+  </g>
+);
+
+const ShapeB = ({ id }) => (
+  <g>
+    <ellipse cx="500" cy="195" rx="360" ry="14" fill={`url(#underglow-${id})`} opacity="0.6" />
+    <path d="M 140 182 Q 170 152 240 142 Q 310 80 460 76 Q 600 74 680 100 Q 760 116 830 140 Q 870 152 870 182 L 140 182 Z" fill={`url(#paint-${id})`} />
+    <path d="M 260 144 Q 330 92 470 86 Q 600 84 670 110 Q 720 124 750 140 L 260 142 Z" fill={`url(#glass-${id})`} opacity="0.85" />
+    <path d="M 220 170 L 820 170" stroke="rgba(255,255,255,0.7)" strokeWidth="0.6" />
+    <rect x="852" y="150" width="20" height="7" rx="2" fill={`url(#brake-${id})`} />
+    <ellipse cx="156" cy="162" rx="14" ry="3" fill="#fff5d8" opacity="0.85" />
+    <circle cx="285" cy="186" r="34" fill="#3a3340" />
+    <circle cx="285" cy="186" r="26" fill={`url(#wheel-${id})`} />
+    <circle cx="285" cy="186" r="5" fill="#3a3340" />
+    <circle cx="725" cy="186" r="34" fill="#3a3340" />
+    <circle cx="725" cy="186" r="26" fill={`url(#wheel-${id})`} />
+    <circle cx="725" cy="186" r="5" fill="#3a3340" />
+  </g>
+);
+
+const ShapeC = ({ id }) => (
+  <g>
+    <ellipse cx="500" cy="195" rx="400" ry="14" fill={`url(#underglow-${id})`} opacity="0.65" />
+    <path d="M 100 184 Q 130 168 200 160 Q 260 116 380 110 Q 520 104 640 118 Q 760 130 860 156 Q 900 168 890 184 L 100 184 Z" fill={`url(#paint-${id})`} />
+    <path d="M 230 160 Q 320 124 460 120 Q 600 118 700 134 Q 760 144 800 156 L 230 158 Z" fill={`url(#glass-${id})`} opacity="0.9" />
+    <path d="M 180 174 L 850 174" stroke="rgba(255,255,255,0.7)" strokeWidth="0.6" />
+    <rect x="868" y="156" width="20" height="6" rx="2" fill={`url(#brake-${id})`} />
+    <ellipse cx="118" cy="166" rx="14" ry="3" fill="#fff5d8" opacity="0.85" />
+    <circle cx="280" cy="186" r="36" fill="#3a3340" />
+    <circle cx="280" cy="186" r="28" fill={`url(#wheel-${id})`} />
+    <circle cx="280" cy="186" r="6" fill="#3a3340" />
+    <circle cx="740" cy="186" r="36" fill="#3a3340" />
+    <circle cx="740" cy="186" r="28" fill={`url(#wheel-${id})`} />
+    <circle cx="740" cy="186" r="6" fill="#3a3340" />
+  </g>
+);
+
+const ShapeD = ({ id }) => (
+  <g>
+    <ellipse cx="500" cy="195" rx="380" ry="14" fill={`url(#underglow-${id})`} opacity="0.6" />
+    <path d="M 120 182 Q 160 156 240 148 Q 320 124 440 118 Q 580 114 680 132 Q 770 144 840 162 Q 880 172 875 184 L 120 184 Z" fill={`url(#paint-${id})`} />
+    <path d="M 280 150 Q 380 138 520 134 Q 620 132 700 142 L 700 152 Q 600 144 480 146 Q 360 148 280 158 Z" fill="#3a3340" opacity="0.85" />
+    <path d="M 200 172 L 830 172" stroke="rgba(255,255,255,0.7)" strokeWidth="0.6" />
+    <rect x="848" y="156" width="22" height="6" rx="2" fill={`url(#brake-${id})`} />
+    <ellipse cx="138" cy="166" rx="14" ry="3" fill="#fff5d8" opacity="0.85" />
+    <circle cx="290" cy="184" r="34" fill="#3a3340" />
+    <circle cx="290" cy="184" r="26" fill={`url(#wheel-${id})`} />
+    <circle cx="290" cy="184" r="5" fill="#3a3340" />
+    <circle cx="720" cy="184" r="34" fill="#3a3340" />
+    <circle cx="720" cy="184" r="26" fill={`url(#wheel-${id})`} />
+    <circle cx="720" cy="184" r="5" fill="#3a3340" />
+  </g>
+);
+
+const ShapeE = ({ id }) => (
+  <g>
+    <ellipse cx="500" cy="195" rx="370" ry="14" fill={`url(#underglow-${id})`} opacity="0.6" />
+    <path d="M 130 184 Q 160 154 240 144 Q 290 100 380 92 Q 520 86 640 92 Q 740 96 800 116 Q 850 128 870 152 Q 880 168 870 184 L 130 184 Z" fill={`url(#paint-${id})`} />
+    <path d="M 260 146 Q 320 108 400 102 Q 540 98 640 106 Q 720 114 760 130 L 260 144 Z" fill={`url(#glass-${id})`} opacity="0.85" />
+    <path d="M 210 170 L 820 170" stroke="rgba(255,255,255,0.7)" strokeWidth="0.6" />
+    <rect x="852" y="148" width="18" height="7" rx="2" fill={`url(#brake-${id})`} />
+    <ellipse cx="148" cy="162" rx="14" ry="3" fill="#fff5d8" opacity="0.85" />
+    <circle cx="280" cy="186" r="34" fill="#3a3340" />
+    <circle cx="280" cy="186" r="26" fill={`url(#wheel-${id})`} />
+    <circle cx="280" cy="186" r="5" fill="#3a3340" />
+    <circle cx="720" cy="186" r="34" fill="#3a3340" />
+    <circle cx="720" cy="186" r="26" fill={`url(#wheel-${id})`} />
+    <circle cx="720" cy="186" r="5" fill="#3a3340" />
+  </g>
+);
+
+const ShapeF = ({ id }) => (
+  <g>
+    <ellipse cx="500" cy="195" rx="380" ry="14" fill={`url(#underglow-${id})`} opacity="0.6" />
+    <path d="M 120 184 Q 150 144 230 132 Q 290 90 400 86 Q 540 82 660 92 Q 760 100 830 116 Q 880 128 880 184 L 120 184 Z" fill={`url(#paint-${id})`} />
+    <path d="M 250 134 Q 320 96 440 92 Q 580 88 680 100 Q 760 110 800 124 L 250 132 Z" fill={`url(#glass-${id})`} opacity="0.85" />
+    <path d="M 200 170 L 830 170" stroke="rgba(255,255,255,0.7)" strokeWidth="0.6" />
+    <rect x="858" y="140" width="18" height="22" rx="2" fill={`url(#brake-${id})`} />
+    <ellipse cx="138" cy="160" rx="14" ry="3" fill="#fff5d8" opacity="0.85" />
+    <circle cx="270" cy="186" r="36" fill="#3a3340" />
+    <circle cx="270" cy="186" r="28" fill={`url(#wheel-${id})`} />
+    <circle cx="270" cy="186" r="6" fill="#3a3340" />
+    <circle cx="730" cy="186" r="36" fill="#3a3340" />
+    <circle cx="730" cy="186" r="28" fill={`url(#wheel-${id})`} />
+    <circle cx="730" cy="186" r="6" fill="#3a3340" />
+  </g>
+);
+
+const CAR_SHAPES = { A: ShapeA, B: ShapeB, C: ShapeC, D: ShapeD, E: ShapeE, F: ShapeF };
+
+function Car({ variant = 'A', mirror = true, id }) {
+  const Shape = CAR_SHAPES[variant] || ShapeA;
+  const uid = id || variant;
+  return (
+    <div style={{ position: 'relative', width: '100%', height: '100%', display: 'flex', alignItems: 'flex-end', justifyContent: 'center' }}>
+      <svg className="car-svg" viewBox="0 0 1000 220" preserveAspectRatio="xMidYMax meet">
+        <CarPaint id={uid} />
+        <Shape id={uid} />
+      </svg>
+      {mirror && (
+        <div className="car-mirror" aria-hidden="true">
+          <svg viewBox="0 0 1000 220" preserveAspectRatio="xMidYMax meet">
+            <CarPaint id={`m-${uid}`} />
+            <Shape id={`m-${uid}`} />
+          </svg>
+        </div>
+      )}
+      <div className="water-line" />
+    </div>
+  );
+}
+
+window.Car = Car;
+</script>
+
+<script type="text/babel">
+// AETHER — main app
+
+const { useState, useEffect, useRef, useMemo } = React;
+
+const TWEAK_DEFAULTS = {
+  "mistDensity": 40,
+  "pillarIntensity": 60,
+  "coralHue": "deep",
+  "palette": "lavender",
+  "displayFont": "tenor",
+  "rippleAmp": 1,
+  "reduceMotion": false
+};
+
+const PALETTES = {
+  lavender: { bgA: "#d8d3df", bgB: "#e8dcd6", bgC: "#c9c4d4",
+              section: "radial-gradient(ellipse 80% 60% at 50% 30%, #e9dcd8 0%, #d8cdd2 45%, #b9b0c2 100%)",
+              washTop: "#e9dcd8", washMid: "#d8cdd2", washBot: "#b9b0c2", washBase: "#cfc4cb" },
+  warm:     { bgA: "#ece0d8", bgB: "#e8dcd6", bgC: "#dccfc8",
+              section: "radial-gradient(ellipse 80% 60% at 50% 30%, #efe1d6 0%, #e0cec3 45%, #c2a99e 100%)",
+              washTop: "#efe1d6", washMid: "#e0cec3", washBot: "#c2a99e", washBase: "#d8c2b8" },
+  cool:     { bgA: "#cdd2dc", bgB: "#dadfe5", bgC: "#a8b0be",
+              section: "radial-gradient(ellipse 80% 60% at 50% 30%, #dde2ea 0%, #c6cdd8 45%, #9ea6b4 100%)",
+              washTop: "#dde2ea", washMid: "#c6cdd8", washBot: "#9ea6b4", washBase: "#bcc3cf" }
+};
+
+const FONTS = {
+  cormorant: "'Cormorant Garamond', serif",
+  italiana:  "'Italiana', serif",
+  tenor:     "'Tenor Sans', serif"
+};
+
+const CORAL = {
+  pinker: { coral: "#F4B5B0", coralDeep: "#E08980", glow: "rgba(224, 137, 128, 0.4)" },
+  deep:   { coral: "#F4B5B0", coralDeep: "#D9645C", glow: "rgba(217, 100, 92, 0.4)" }
+};
+
+const FLEET = [
+  { code: "01", name: "Halcyon", variant: "A", desc: "A long, low statement of stillness — engineered to make distance feel like memory.",  rate: "2,400" },
+  { code: "02", name: "Cirrus",  variant: "B", desc: "Light meets aluminium. A coupe shaped by the same hand that draws clouds.",          rate: "1,950" },
+  { code: "03", name: "Vesper",  variant: "C", desc: "A wedge of evening — designed for the hour the light turns gold and patient.",       rate: "3,200" },
+  { code: "04", name: "Lumen",   variant: "D", desc: "Open-air, open-handed. The sky becomes the cabin; the cabin becomes the road.",       rate: "2,750" },
+  { code: "05", name: "Seraph",  variant: "E", desc: "A sedan written in a quieter language — for the long quiet rooms between cities.",   rate: "2,100" },
+  { code: "06", name: "Aurora",  variant: "F", desc: "Carriage to wherever you are going next; a soft warm break in the cold of arrival.", rate: "2,300" }
+];
+
+const LOCATIONS = [
+  { city: "Los Angeles", tag: "Where the coast becomes cinema" },
+  { city: "Miami",       tag: "A coral hour, held all night" },
+  { city: "Monaco",      tag: "Stone, sea, and the sound of slow engines" },
+  { city: "Dubai",       tag: "Glass cathedrals, warm wind" },
+  { city: "Tokyo",       tag: "A neon morning fog" },
+  { city: "Zurich",      tag: "Snow that listens" },
+  { city: "Aspen",       tag: "Altitude as architecture" }
+];
+
+function MistCanvas({ density, reduceMotion }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    const canvas = ref.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    let w, h, dpr;
+    const setSize = () => {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      w = canvas.width = window.innerWidth * dpr;
+      h = canvas.height = window.innerHeight * dpr;
+      canvas.style.width = window.innerWidth + "px";
+      canvas.style.height = window.innerHeight + "px";
+    };
+    setSize();
+    window.addEventListener("resize", setSize);
+
+    const count = Math.round(18 + (density / 100) * 28);
+    const particles = Array.from({ length: count }, () => ({
+      x: Math.random() * w,
+      y: Math.random() * h,
+      r: (60 + Math.random() * 140) * dpr,
+      vx: (Math.random() - 0.5) * 0.18 * dpr,
+      vy: (Math.random() - 0.5) * 0.06 * dpr,
+      hue: Math.random() < 0.6 ? "lav" : "coral",
+      a: 0.04 + Math.random() * 0.08
+    }));
+
+    let raf;
+    const draw = () => {
+      ctx.clearRect(0, 0, w, h);
+      for (const p of particles) {
+        if (!reduceMotion) {
+          p.x += p.vx; p.y += p.vy;
+          if (p.x < -p.r) p.x = w + p.r;
+          if (p.x > w + p.r) p.x = -p.r;
+          if (p.y < -p.r) p.y = h + p.r;
+          if (p.y > h + p.r) p.y = -p.r;
+        }
+        const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r);
+        if (p.hue === "lav") {
+          g.addColorStop(0, `rgba(220, 215, 230, ${p.a})`);
+          g.addColorStop(1, "rgba(220, 215, 230, 0)");
+        } else {
+          g.addColorStop(0, `rgba(244, 181, 176, ${p.a * 0.9})`);
+          g.addColorStop(1, "rgba(244, 181, 176, 0)");
+        }
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      raf = requestAnimationFrame(draw);
+    };
+    draw();
+    return () => { cancelAnimationFrame(raf); window.removeEventListener("resize", setSize); };
+  }, [density, reduceMotion]);
+  return <canvas ref={ref} className="mist-canvas" />;
+}
+
+function CursorTrail() {
+  useEffect(() => {
+    const dot = document.createElement("div");
+    dot.className = "cursor-dot";
+    const trail = document.createElement("div");
+    trail.className = "cursor-trail";
+    document.body.appendChild(dot);
+    document.body.appendChild(trail);
+
+    let x = window.innerWidth / 2, y = window.innerHeight / 2;
+    let tx = x, ty = y;
+    const move = (e) => { x = e.clientX; y = e.clientY; };
+    const over = (e) => {
+      const t = e.target;
+      const isLink = t.closest && (t.closest("a") || t.closest("button") || t.closest(".location-row") || t.closest(".fleet-card") || t.closest(".fleet-reserve"));
+      dot.classList.toggle("hover", !!isLink);
+    };
+    window.addEventListener("mousemove", move);
+    window.addEventListener("mouseover", over);
+    let raf;
+    const tick = () => {
+      tx += (x - tx) * 0.18;
+      ty += (y - ty) * 0.18;
+      dot.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)`;
+      trail.style.transform = `translate(${tx}px, ${ty}px) translate(-50%, -50%)`;
+      raf = requestAnimationFrame(tick);
+    };
+    tick();
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("mousemove", move);
+      window.removeEventListener("mouseover", over);
+      dot.remove(); trail.remove();
+    };
+  }, []);
+  return null;
+}
+
+function Reveal({ children, delay = 0, as: Tag = "div", className = "", ...rest }) {
+  const ref = useRef(null);
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      (entries) => entries.forEach(e => { if (e.isIntersecting) setVisible(true); }),
+      { threshold: 0.15 }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  return (
+    <Tag ref={ref} className={`reveal ${visible ? "in" : ""} ${className}`} style={{ transitionDelay: `${delay}ms` }} {...rest}>
+      {children}
+    </Tag>
+  );
+}
+
+function Materialize({ text, delay = 0, step = 50 }) {
+  return (
+    <span aria-label={text}>
+      {text.split("").map((ch, i) => (
+        <span key={i} className={`letter ${ch === " " ? "space" : ""}`}
+          style={{ animationDelay: `${delay + i * step}ms` }}>
+          {ch === " " ? " " : ch}
+        </span>
+      ))}
+    </span>
+  );
+}
+
+function Hero({ palette }) {
+  const [videoOk, setVideoOk] = useState(true);
+  return (
+    <section className="hero" data-screen-label="01 Hero">
+      {videoOk && (
+        <video
+          className="hero-video"
+          autoPlay muted loop playsInline
+          src="uploads/hero.mp4"
+          onError={() => setVideoOk(false)}
+        />
+      )}
+      <div className="hero-fallback" style={{
+        background: `
+          radial-gradient(ellipse 80% 60% at 50% 65%, rgba(244, 181, 176, 0.45) 0%, transparent 60%),
+          radial-gradient(ellipse 90% 70% at 50% 110%, rgba(217, 100, 92, 0.35) 0%, transparent 50%),
+          radial-gradient(ellipse 100% 80% at 50% 0%, rgba(201, 196, 212, 0.55) 0%, transparent 60%),
+          linear-gradient(180deg, ${palette.bgA} 0%, ${palette.bgB} 50%, ${palette.bgC} 100%)`
+      }} />
+      <div className="hero-veil" />
+      <div className="pillar" style={{ width: 220, top: "10%", height: "90%" }} />
+
+      <nav className="nav">
+        <div className="nav-mark">AETHER</div>
+        <div className="nav-links">
+          <a href="#fleet">Fleet</a>
+          <a href="#experience">Experience</a>
+          <a href="#locations">Locations</a>
+          <a href="#reserve">Reserve</a>
+        </div>
+      </nav>
+
+      <div className="hero-content">
+        <div className="hero-eyebrow eyebrow">
+          <span className="dot" />
+          EST · MMXXVI · A QUIET MACHINE
+          <span className="dot" />
+        </div>
+        <h1 className="display hero-title">
+          <Materialize text="Drive" delay={400} step={70} />
+          <span style={{ display: "inline-block", width: "0.4em" }} />
+          <span className="plain"><Materialize text="the" delay={900} step={70} /></span>
+          <br />
+          <em><Materialize text="Sublime" delay={1200} step={70} /></em>
+        </h1>
+        <div className="hero-sub">A FLEET OF SEVEN <span className="num">·</span> IN SEVEN CITIES</div>
+      </div>
+
+      <div className="scroll-ind">
+        <div>SCROLL</div>
+        <div className="line" />
+      </div>
+    </section>
+  );
+}
+
+function Manifesto({ bgImage }) {
+  return (
+    <section className="section manifesto" data-screen-label="02 Manifesto">
+      <div className="section-bg" style={{ "--section-img": bgImage }} />
+      <div className="pillar" />
+      <div className="section-inner">
+        <Reveal>
+          <div className="eyebrow manifesto-eyebrow">— A QUIET MANIFESTO —</div>
+        </Reveal>
+        <Reveal delay={150}>
+          <p className="manifesto-text">
+            We do not rent cars.<br />
+            We lend you a moment of <em>weightlessness</em> —<br />
+            a quiet hour where the road dissolves<br />
+            and the machine becomes air.
+          </p>
+        </Reveal>
+        <Reveal delay={400}>
+          <div className="manifesto-sig">— THE AETHER ATELIER, ZURICH</div>
+        </Reveal>
+      </div>
+    </section>
+  );
+}
+
+function Fleet({ bgImage }) {
+  const railRef = useRef(null);
+  const [progress, setProgress] = useState(8);
+
+  useEffect(() => {
+    const rail = railRef.current;
+    if (!rail) return;
+    const onScroll = () => {
+      const max = rail.scrollWidth - rail.clientWidth;
+      setProgress(max > 0 ? (rail.scrollLeft / max) * 100 : 0);
+    };
+    rail.addEventListener("scroll", onScroll, { passive: true });
+    return () => rail.removeEventListener("scroll", onScroll);
+  }, []);
+
+  return (
+    <section id="fleet" className="section fleet" data-screen-label="03 Fleet">
+      <div className="section-bg" style={{ "--section-img": bgImage }} />
+      <div className="section-inner">
+        <div className="fleet-head">
+          <Reveal>
+            <div>
+              <div className="eyebrow" style={{ marginBottom: 28 }}>— I · THE FLEET —</div>
+              <h2 className="display fleet-title">
+                Seven<br /><em>quiet</em> machines.
+              </h2>
+            </div>
+          </Reveal>
+          <Reveal delay={200} className="fleet-meta">
+            Each vehicle is a singular instrument — selected, kept, and tuned by our atelier in Zurich. The fleet does not grow. It deepens.
+          </Reveal>
+        </div>
+
+        <div className="fleet-rail" ref={railRef}>
+          {FLEET.map((c, i) => (
+            <Reveal key={c.code} delay={i * 100} className="fleet-card">
+              <div className="fleet-card-num">— №&nbsp;{c.code} —</div>
+              <div className="fleet-stage">
+                <Car variant={c.variant} id={`fleet-${c.code}`} />
+              </div>
+              <div className="fleet-name">{c.name}</div>
+              <div className="fleet-desc">{c.desc}</div>
+              <div className="fleet-foot">
+                <div className="fleet-rate">FROM&nbsp; <strong>${c.rate}</strong> &nbsp;/ DAY</div>
+                <a className="fleet-reserve" href="#reserve">Reserve →</a>
+              </div>
+            </Reveal>
+          ))}
+        </div>
+
+        <div className="fleet-cue">
+          <div className="label">DRAG · SCROLL</div>
+          <div className="progress" style={{ "--pp": `${Math.max(8, progress)}%` }} />
+          <div className="label muted">06 / 06</div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Cinematic({ bgImage }) {
+  return (
+    <section className="section cinematic" data-screen-label="04 Cinematic">
+      <div className="section-bg" style={{ "--section-img": bgImage }} />
+      <div className="pillar" />
+      <div className="cinematic-content">
+        <Reveal>
+          <div className="cinematic-stage">
+            <Car variant="C" id="cinematic" />
+          </div>
+        </Reveal>
+        <Reveal delay={200}>
+          <p className="cinematic-text">
+            Engineered in <em>silence</em>.<br />
+            Delivered in light.
+          </p>
+        </Reveal>
+        <Reveal delay={400}>
+          <div className="cinematic-tag">— VESPER · NO. 03 —</div>
+        </Reveal>
+      </div>
+    </section>
+  );
+}
+
+function Locations({ bgImage }) {
+  return (
+    <section id="locations" className="section locations" data-screen-label="05 Locations">
+      <div className="section-bg" style={{ "--section-img": bgImage }} />
+      <div className="section-inner">
+        <div className="locations-head">
+          <Reveal>
+            <h2 className="display" style={{ fontSize: "clamp(48px, 6vw, 96px)" }}>
+              Where we keep <em>them</em>.
+            </h2>
+          </Reveal>
+          <Reveal delay={150}>
+            <div className="eyebrow">— II · LOCATIONS —</div>
+          </Reveal>
+        </div>
+        <ul className="locations-list">
+          {LOCATIONS.map((l, i) => (
+            <Reveal as="li" key={l.city} delay={i * 80} className="location-row">
+              <div className="location-num">— №&nbsp;0{i + 1}</div>
+              <div className="location-name">{l.city}</div>
+              <div className="location-tag">{l.tag}</div>
+              <div className="location-arrow">→</div>
+            </Reveal>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
+function Reservation({ bgImage }) {
+  return (
+    <section id="reserve" className="section" style={{ padding: "180px 40px 200px", textAlign: "center" }} data-screen-label="06 Reserve">
+      <div className="section-bg" style={{ "--section-img": bgImage }} />
+      <div className="pillar" style={{ width: 200, opacity: "calc(var(--pillar-opacity) * 0.6)" }} />
+      <div className="section-inner" style={{ maxWidth: 720, margin: "0 auto" }}>
+        <Reveal>
+          <div className="eyebrow" style={{ marginBottom: 36 }}>— III · RESERVATION —</div>
+        </Reveal>
+        <Reveal delay={120}>
+          <h2 className="display" style={{ fontSize: "clamp(56px, 6.5vw, 110px)", marginBottom: 60 }}>
+            Begin a <em>quieter</em><br />afternoon.
+          </h2>
+        </Reveal>
+        <Reveal delay={250}>
+          <div style={{
+            display: "grid",
+            gridTemplateColumns: "1fr 1fr",
+            gap: 24,
+            marginBottom: 40,
+            textAlign: "left"
+          }}>
+            {[
+              { l: "CITY", v: "Los Angeles" },
+              { l: "VEHICLE", v: "The Vesper" },
+              { l: "ARRIVAL", v: "14 May 2026" },
+              { l: "RETURN",  v: "17 May 2026" }
+            ].map(f => (
+              <div key={f.l} style={{ borderBottom: "0.5px solid rgba(58,51,64,0.25)", paddingBottom: 14 }}>
+                <div className="eyebrow" style={{ marginBottom: 8 }}>{f.l}</div>
+                <div style={{ fontFamily: "var(--display)", fontSize: 26, fontWeight: 300, fontStyle: "italic" }}>{f.v}</div>
+              </div>
+            ))}
+          </div>
+        </Reveal>
+        <Reveal delay={400}>
+          <button
+            type="button"
+            style={{
+              background: "transparent",
+              border: "0.5px solid var(--coral-deep)",
+              color: "var(--coral-deep)",
+              padding: "18px 48px",
+              fontSize: 11,
+              letterSpacing: "0.4em",
+              textTransform: "uppercase",
+              cursor: "none",
+              transition: "background 0.6s ease, color 0.6s ease",
+              fontFamily: "var(--body)"
+            }}
+            onMouseEnter={e => { e.currentTarget.style.background = "var(--coral)"; e.currentTarget.style.color = "#fff"; }}
+            onMouseLeave={e => { e.currentTarget.style.background = "transparent"; e.currentTarget.style.color = "var(--coral-deep)"; }}
+          >
+            Reserve
+          </button>
+        </Reveal>
+      </div>
+    </section>
+  );
+}
+
+function Footer() {
+  return (
+    <footer className="footer" data-screen-label="07 Footer">
+      <div className="footer-mark">AETHER</div>
+      <div className="footer-line">A quiet machine in a loud world.</div>
+      <div className="footer-meta">
+        <div className="mail">HELLO@AETHER.DRIVE</div>
+        <div className="links">
+          <a href="#">INSTAGRAM</a>
+          <a href="#">YOUTUBE</a>
+          <a href="#">VIMEO</a>
+        </div>
+        <div>© MMXXVI · ZURICH</div>
+      </div>
+    </footer>
+  );
+}
+
+function App() {
+  const [t, setTweak] = useTweaks(TWEAK_DEFAULTS);
+  const palette = PALETTES[t.palette] || PALETTES.lavender;
+  const coral = CORAL[t.coralHue] || CORAL.deep;
+  const font = FONTS[t.displayFont] || FONTS.cormorant;
+
+  useEffect(() => {
+    const r = document.documentElement;
+    r.style.setProperty("--mist-density", t.mistDensity);
+    r.style.setProperty("--pillar-opacity", t.pillarIntensity / 100);
+    r.style.setProperty("--coral", coral.coral);
+    r.style.setProperty("--coral-deep", coral.coralDeep);
+    r.style.setProperty("--coral-glow", coral.glow);
+    r.style.setProperty("--display", font);
+    r.style.setProperty("--ripple-amp", t.rippleAmp);
+    r.style.setProperty("--wash-top", palette.washTop);
+    r.style.setProperty("--wash-mid", palette.washMid);
+    r.style.setProperty("--wash-bot", palette.washBot);
+    r.style.setProperty("--wash-base", palette.washBase);
+    document.body.classList.toggle("no-motion", !!t.reduceMotion);
+  }, [t, coral, font]);
+
+  const bgImage = palette.section;
+
+  return (
+    <>
+      <CursorTrail />
+      <MistCanvas density={t.mistDensity} reduceMotion={t.reduceMotion} />
+
+      <Hero palette={palette} />
+      <Manifesto bgImage={bgImage} />
+      <Fleet bgImage={bgImage} />
+      <Cinematic bgImage={bgImage} />
+      <Locations bgImage={bgImage} />
+      <Reservation bgImage={bgImage} />
+      <Footer />
+
+      <TweaksPanel title="Tweaks">
+        <TweakSection label="Atmosphere" />
+        <TweakSlider label="Mist density" value={t.mistDensity} min={0} max={100} step={5}
+          onChange={(v) => setTweak("mistDensity", v)} />
+        <TweakSlider label="Light pillar" value={t.pillarIntensity} min={0} max={100} step={5} unit="%"
+          onChange={(v) => setTweak("pillarIntensity", v)} />
+        <TweakSlider label="Reflection ripple" value={t.rippleAmp} min={0} max={3} step={0.25} unit="×"
+          onChange={(v) => setTweak("rippleAmp", v)} />
+
+        <TweakSection label="Palette" />
+        <TweakRadio label="Tone" value={t.palette}
+          options={["lavender", "warm", "cool"]}
+          onChange={(v) => setTweak("palette", v)} />
+        <TweakRadio label="Coral" value={t.coralHue}
+          options={["pinker", "deep"]}
+          onChange={(v) => setTweak("coralHue", v)} />
+
+        <TweakSection label="Type" />
+        <TweakSelect label="Display font" value={t.displayFont}
+          options={[
+            { value: "cormorant", label: "Cormorant Garamond" },
+            { value: "italiana",  label: "Italiana" },
+            { value: "tenor",     label: "Tenor Sans" }
+          ]}
+          onChange={(v) => setTweak("displayFont", v)} />
+
+        <TweakSection label="Accessibility" />
+        <TweakToggle label="Reduce motion" value={t.reduceMotion}
+          onChange={(v) => setTweak("reduceMotion", v)} />
+      </TweaksPanel>
+    </>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+
+</body>
+</html>
